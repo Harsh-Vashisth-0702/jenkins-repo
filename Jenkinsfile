@@ -1,8 +1,9 @@
+
 pipeline {
     agent any
 
     environment {
-        PATH = "/Users/harshvashisth/.docker/bin/docker"
+        PATH = "/Users/harshvashisth/.docker/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin"
     }
 
     stages {
@@ -16,27 +17,27 @@ pipeline {
 
         stage('Docker Check') {
             steps {
-                bat 'where docker'
-                bat 'docker --version'
-                bat 'docker ps'
+                sh 'which docker'
+                sh 'docker --version'
+                sh 'docker ps'
             }
         }
 
         stage('Build Image') {
             steps {
-                bat 'docker build -t student-app .'
+                sh 'docker build -t student-app .'
             }
         }
 
         stage('Stop Old Container') {
             steps {
-                bat 'docker rm -f student-demo 2>nul || exit /b 0'
+                sh 'docker rm -f student-demo 2>/dev/null || true'
             }
         }
 
         stage('Run Container') {
             steps {
-                bat 'docker run -d -p 5001:5000 --name student-demo student-app'
+                sh 'docker run -d -p 5001:5000 --name student-demo student-app'
             }
         }
 
